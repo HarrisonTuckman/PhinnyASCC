@@ -1,0 +1,323 @@
+import os
+import ctypes
+builddir=os.path.join(os.path.dirname(os.path.abspath(__file__)),'build')
+engine=ctypes.CDLL(os.path.join(os.path.join(builddir,'engine'),'libengine_lib.so'))
+cfuncs=ctypes.CDLL(os.path.join(os.path.join(builddir,'ascc'),'libcalc_res.so'))
+cfuncs2=ctypes.CDLL(os.path.join(os.path.join(builddir,'ascc'),'libascc_calc_res.so'))
+pcfuncs=ctypes.CDLL(os.path.join(os.path.join(builddir,'plascc'),'libcalc_res.so'))
+pcfuncs2=ctypes.CDLL(os.path.join(os.path.join(builddir,'plascc'),'libascc_calc_res.so'))
+cfuncs3=ctypes.CDLL(os.path.join(os.path.join(os.path.join(builddir,'mpn'),'zero'),'libcalc_res.so'))
+cfuncs4=ctypes.CDLL(os.path.join(os.path.join(os.path.join(builddir,'mpn'),'one'),'libcalc_res.so'))
+cfuncs5=ctypes.CDLL(os.path.join(os.path.join(os.path.join(builddir,'mpn'),'two'),'libcalc_res.so'))
+cfuncs8=ctypes.CDLL(os.path.join(os.path.join(os.path.join(os.path.join(builddir,'nestedascc'),'ascc'),'exc'),'librunner.so'))
+cfuncs9=ctypes.CDLL(os.path.join(os.path.join(os.path.join(os.path.join(builddir,'nestedascc'),'ascc'),'ground'),'librunner.so'))
+cfuncs10=ctypes.CDLL(os.path.join(os.path.join(os.path.join(os.path.join(builddir,'nestedascc'),'plascc'),'ground'),'librunner.so'))
+cfuncs11=ctypes.CDLL(os.path.join(os.path.join(os.path.join(os.path.join(builddir,'nestedascc'),'plascc'),'exc'),'librunner.so'))
+jac=ctypes.CDLL(os.path.join(os.path.join(builddir,'jacobian'),'libjacobian.so'))
+import numpy as np
+
+setmem=engine.setallocablemem
+setmem.argtypes=[ctypes.c_size_t]
+setmem.restypes=None
+
+update=jac.update
+update.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_double,
+                ctypes.c_double,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+update.restypes=None
+
+calc_res=cfuncs.calc_res
+calc_res.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                np.ctypeslib.ndpointer(ctypes.c_double,flags="C_CONTIGUOUS"),
+                np.ctypeslib.ndpointer(ctypes.c_double,flags="C_CONTIGUOUS"),
+                np.ctypeslib.ndpointer(ctypes.c_double,flags="C_CONTIGUOUS"),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+calc_res.restypes=None
+
+ascc_calc_res=cfuncs2.calc_res
+ascc_calc_res.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                np.ctypeslib.ndpointer(ctypes.c_double,flags="C_CONTIGUOUS"),
+                np.ctypeslib.ndpointer(ctypes.c_double,flags="C_CONTIGUOUS"),
+                np.ctypeslib.ndpointer(ctypes.c_double,flags="C_CONTIGUOUS"),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+ascc_calc_res.restypes=None
+
+plcalc_res=pcfuncs.calc_res
+plcalc_res.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                np.ctypeslib.ndpointer(ctypes.c_double,flags="C_CONTIGUOUS"),
+                np.ctypeslib.ndpointer(ctypes.c_double,flags="C_CONTIGUOUS"),
+                np.ctypeslib.ndpointer(ctypes.c_double,flags="C_CONTIGUOUS"),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+plcalc_res.restypes=None
+
+plascc_calc_res=pcfuncs2.calc_res
+plascc_calc_res.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                np.ctypeslib.ndpointer(ctypes.c_double,flags="C_CONTIGUOUS"),
+                np.ctypeslib.ndpointer(ctypes.c_double,flags="C_CONTIGUOUS"),
+                np.ctypeslib.ndpointer(ctypes.c_double,flags="C_CONTIGUOUS"),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+plascc_calc_res.restypes=None
+
+mp0_calc_res=cfuncs3.calc_res
+mp0_calc_res.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+mp0_calc_res.restypes=None
+
+mp1_energy=cfuncs4.energy
+mp1_energy.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.POINTER(ctypes.c_double))),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+mp1_energy.restypes=None
+mp1_resloword=cfuncs4.resloword
+mp1_resloword.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.POINTER(ctypes.c_double))),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+mp1_resloword.restypes=None
+mp1_ressameord=cfuncs4.ressameord
+mp1_ressameord.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.POINTER(ctypes.c_double))),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+mp1_ressameord.restypes=None
+
+mp2_energy=cfuncs5.energy
+mp2_energy.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.POINTER(ctypes.c_double))),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+mp2_energy.restypes=None
+mp2_resloword1=cfuncs5.resloword1
+mp2_resloword1.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.POINTER(ctypes.c_double))),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+mp2_resloword1.restypes=None
+mp2_resloword2=cfuncs5.resloword2
+mp2_resloword2.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.POINTER(ctypes.c_double))),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+mp2_resloword2.restypes=None
+mp2_ressameord1=cfuncs5.ressameord1
+mp2_ressameord1.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.POINTER(ctypes.c_double))),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+mp2_ressameord1.restypes=None
+mp2_ressameord2=cfuncs5.ressameord2
+mp2_ressameord2.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.POINTER(ctypes.c_double))),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+mp2_ressameord2.restypes=None
+
+nested_ascc_energy=cfuncs8.calc_energy
+nested_ascc_energy.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_ascc_energy.restypes=None
+nested_ascc_nonitenergy=cfuncs8.calc_nonitenergy
+nested_ascc_nonitenergy.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_ascc_residual=cfuncs8.calc_residual
+nested_ascc_residual.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_ascc_residual.restypes=None
+nested_ascc_nonitresidual=cfuncs8.calc_nonitresidual
+nested_ascc_nonitresidual.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_ascc_nonitresidual.restypes=None
+nested_ascc_nonitenergy.restypes=None
+
+nested_ground_energy=cfuncs9.calc_energy
+nested_ground_energy.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_ground_energy.restypes=None
+nested_ground_nonitenergy=cfuncs9.calc_nonitenergy
+nested_ground_nonitenergy.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_ground_nonitenergy.restypes=None
+nested_ground_residual=cfuncs9.calc_residual
+nested_ground_residual.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_ground_residual.restypes=None
+nested_ground_nonitresidual=cfuncs9.calc_nonitresidual
+nested_ground_nonitresidual.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_ground_nonitresidual.restypes=None
+
+nested_plground_energy=cfuncs10.calc_energy
+nested_plground_energy.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_plground_energy.restypes=None
+nested_plground_nonitenergy=cfuncs10.calc_nonitenergy
+nested_plground_nonitenergy.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_plground_nonitenergy.restypes=None
+nested_plground_residual=cfuncs10.calc_residual
+nested_plground_residual.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_plground_residual.restypes=None
+nested_plground_nonitresidual=cfuncs10.calc_nonitresidual
+nested_plground_nonitresidual.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_plground_nonitresidual.restypes=None
+
+nested_plascc_energy=cfuncs11.calc_energy
+nested_plascc_energy.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_plascc_energy.restypes=None
+nested_plascc_nonitenergy=cfuncs11.calc_nonitenergy
+nested_plascc_nonitenergy.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_plascc_residual=cfuncs11.calc_residual
+nested_plascc_residual.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_plascc_residual.restypes=None
+nested_plascc_nonitresidual=cfuncs11.calc_nonitresidual
+nested_plascc_nonitresidual.argtypes=[ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t,
+                ctypes.c_size_t]
+nested_plascc_nonitresidual.restypes=None
+nested_plascc_nonitenergy.restypes=None
