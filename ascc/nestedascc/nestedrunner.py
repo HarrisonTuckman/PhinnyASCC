@@ -13,7 +13,7 @@ from scipy import linalg
 import time
 from pyscf import gto, scf, lo, mp, cc
 from copy import deepcopy as dc
-import ngchol
+import sgchol
 import gc
 import psutil
 process = psutil.Process()
@@ -155,7 +155,7 @@ def run_nested_ascc(atom,basis,C,S1,charge=0,unit='B',s0=0,nntothresh=2e-1,minnn
             return newatom
 
     newatom=bohr2ang(atom)
-    ngchol.prepare_LJxy(basis,newatom,choltol)
+    sgchol.prepare_LJxy(basis,newatom,choltol)
 
     for i in range(nnto,nocc):
         S1[i,i]=0
@@ -206,7 +206,7 @@ def run_nested_ascc(atom,basis,C,S1,charge=0,unit='B',s0=0,nntothresh=2e-1,minnn
         counter=0
         dummyC=np.eye(nocc+nvir)
         while not converged and counter<3:
-            J,K=ngchol.build_J_and_K(reorderaos(newatom,basis,C[:,:nocc]))
+            J,K=sgchol.build_J_and_K(reorderaos(newatom,basis,C[:,:nocc]))
             J=reorderaos(newatom,basis,J,axes=[0,1],reverse=True)
             K=reorderaos(newatom,basis,K,axes=[0,1],reverse=True)
             print('finished J K build',flush=True)
@@ -214,7 +214,7 @@ def run_nested_ascc(atom,basis,C,S1,charge=0,unit='B',s0=0,nntothresh=2e-1,minnn
             #        "i":C[:,:nocc],
             #        "q":dummyC[:,:]
             #        }
-            #J,K=ngchol.ao2mo_loc_and_o1(["qqii","qiiq"],codedict,"i")
+            #J,K=sgchol.ao2mo_loc_and_o1(["qqii","qiiq"],codedict,"i")
             #J=np.trace(J,axis1=2,axis2=3)
             #K=np.trace(K,axis1=1,axis2=2)
             G=2*J-K
@@ -281,7 +281,7 @@ def run_nested_ascc(atom,basis,C,S1,charge=0,unit='B',s0=0,nntothresh=2e-1,minnn
             "q":aca(reorderaos(newatom,basis,C[:,:]))
             }
         codes=["phqq","pqqh"]
-        mteis1,mteis2=ngchol.ao2mo_loc_and_o1(codes,codedict,"h")
+        mteis1,mteis2=sgchol.ao2mo_loc_and_o1(codes,codedict,"h")
 
         Bl=np.eye(norb)
         Br=np.eye(norb)
@@ -319,11 +319,11 @@ def run_nested_ascc(atom,basis,C,S1,charge=0,unit='B',s0=0,nntothresh=2e-1,minnn
         chemgcodes=[g[0]+g[2]+g[1]+g[3] for g in gcodes]
         chemgacodes=[g[0]+g[2]+g[1]+g[3] for g in newgacodes]
         if len(gcodes)!=0:
-            chemgham=ngchol.ao2mo_loc_and_o1(chemgcodes,codedict,loc)
+            chemgham=sgchol.ao2mo_loc_and_o1(chemgcodes,codedict,loc)
         else:
             chemgham=[]
         if len(newgacodes)!=0:
-            chemgaham=ngchol.ao2mo_loc_and_o1(chemgacodes,codedict,loc)
+            chemgaham=sgchol.ao2mo_loc_and_o1(chemgacodes,codedict,loc)
         else:
             chemgaham=[]
         gham=[np.transpose(g,[0,2,1,3]) for g in chemgham]
@@ -865,7 +865,7 @@ def run_nested_ascc(atom,basis,C,S1,charge=0,unit='B',s0=0,nntothresh=2e-1,minnn
             tempg,tempga=newgandga(codedict,gcodes[i],gacodes[i],"h")
             hams+=fhams[i]+tempga+tempg
         del fhams,tempg,tempga
-        ngchol.free_LJxy()
+        sgchol.free_LJxy()
         print('Time on nested ASCCSD integrals: ',time.time()-start);start=time.time()
         print('Beginning nested ASCCSD calculation... ',flush=True)
         asccexc=nestedascc1csf(excinput,S1,f,hams,nnto,refE,s0=s0,plascc=plascc,**kwargs)
@@ -916,7 +916,7 @@ def run_nested_ascc(atom,basis,C,S1,charge=0,unit='B',s0=0,nntothresh=2e-1,minnn
                 }
         g,ga=newgandga(codedict,["qqpp"],[],"p")
         g=g[0]
-        ngchol.free_LJxy()
+        sgchol.free_LJxy()
         print('Time on full ASCCSD integrals: ',time.time()-start);start=time.time()
         print('Beginning full ASCCSD Calculation... ',flush=True)
         asccexc=ascc1csf(S1,f,g,nnto,refE,s0=0,initT=flattener(reorder(excinput)),plascc=plascc,**kwargs)

@@ -6,7 +6,7 @@ Public Repository for Aufbau Suppressed Coupled Cluster code and its extensions
 Requirements:
 * CMake minimum version 3.14
 * A PySCF build (added to python path)
-* An ngchol build (added to python path)
+* An sgchol build (added to python path)
 * Intel MKL (via the Intel oneAPI)
 * OpenMP
 
